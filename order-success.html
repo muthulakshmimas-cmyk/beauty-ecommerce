@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Order Confirmed — AMÁ Beauty</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-active="">
+
+<header class="site-header"><div id="header-root"></div></header>
+
+<main class="container" style="padding-top:60px; padding-bottom:100px;">
+  <div id="success-root" style="max-width:600px; margin:0 auto; text-align:center;">
+    <p class="center-note">Loading your order…</p>
+  </div>
+</main>
+
+<footer class="site-footer" id="footer-root"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/products.js"></script>
+<script src="js/header.js"></script>
+<script>
+  async function loadOrderConfirmation() {
+    const orderId = qs("order_id");
+    const root = document.getElementById("success-root");
+    if (!orderId) { root.innerHTML = `<p class="center-note">No order found.</p>`; return; }
+
+    try {
+      const { data: order, error } = await window.supabaseClient
+        .from("orders")
+        .select("*, order_items(*)")
+        .eq("id", orderId)
+        .single();
+      if (error) throw error;
+
+      const paid = order.status === "paid";
+      root.innerHTML = `
+        <div style="font-size:3rem; margin-bottom:10px;">${paid ? "🌸" : "⏳"}</div>
+        <h1 style="font-size:2rem;">${paid ? "Order Confirmed!" : "Order Received"}</h1>
+        <p style="color:var(--ink-soft);">${paid ? "Thank you for shopping with AMÁ. A confirmation has been sent to your email." : "We're finalizing your payment confirmation. This can take a moment."}</p>
+        <div class="panel" style="text-align:left; margin-top:26px;">
+          <div class="order-card-head">
+            <strong>Order #${order.id.slice(0, 8).toUpperCase()}</strong>
+            <span class="status-pill ${paid ? "paid" : "created"}">${paid ? "Paid" : "Pending"}</span>
+          </div>
+          ${order.order_items
+            .map(
+              (li) => `
+            <div class="mini-line">
+              <img src="${resolveImageUrl(li.image_url)}" alt="${escapeHtml(li.product_name)}">
+              <div style="flex:1;">
+                <div style="font-weight:600; font-size:.9rem;">${escapeHtml(li.product_name)}</div>
+                <div class="qty-tag">${li.shade ? escapeHtml(li.shade) + " · " : ""}Qty ${li.quantity}</div>
+              </div>
+              <div style="font-weight:700; font-size:.88rem;">${formatMoney(li.price * li.quantity)}</div>
+            </div>`
+            )
+            .join("")}
+          <div class="summary-row total" style="margin-top:10px;"><span>Total Paid</span><span>${formatMoney(order.total)}</span></div>
+        </div>
+        <div class="hero-cta-row" style="justify-content:center; margin-top:28px;">
+          <a href="shop.html" class="btn btn-primary">Continue Shopping</a>
+          <a href="account.html" class="btn btn-outline">View Order History</a>
+        </div>`;
+    } catch (err) {
+      console.error(err);
+      root.innerHTML = `<p class="center-note">Couldn't load this order. Check your account page for order history.</p>`;
+    }
+  }
+  loadOrderConfirmation();
+</script>
+</body>
+</html>

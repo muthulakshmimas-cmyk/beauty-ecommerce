@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In — AMÁ Beauty</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-active="account">
+
+<header class="site-header"><div id="header-root"></div></header>
+
+<main>
+  <div class="auth-wrap">
+    <h2 style="text-align:center;">Welcome to <span class="serif-italic">AMÁ</span></h2>
+    <p style="text-align:center; color:var(--ink-soft); margin-top:-6px;">Sign in or create an account to continue.</p>
+
+    <div class="auth-tabs" style="margin-top:26px;">
+      <button class="auth-tab active" id="tab-login">Sign In</button>
+      <button class="auth-tab" id="tab-signup">Create Account</button>
+    </div>
+
+    <form id="login-form" class="panel">
+      <div class="field">
+        <label for="login-email">Email</label>
+        <input type="email" id="login-email" required autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" required autocomplete="current-password">
+      </div>
+      <div id="login-error" style="color:var(--error); font-size:.85rem; margin-bottom:12px; display:none;"></div>
+      <button class="btn btn-primary btn-block" type="submit">
+        <span id="login-btn-label">Sign In</span>
+      </button>
+    </form>
+
+    <form id="signup-form" class="panel" style="display:none;">
+      <div class="field">
+        <label for="signup-name">Full name</label>
+        <input type="text" id="signup-name" required autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="signup-email">Email</label>
+        <input type="email" id="signup-email" required autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="signup-password">Password</label>
+        <input type="password" id="signup-password" required minlength="6" autocomplete="new-password">
+      </div>
+      <div id="signup-error" style="color:var(--error); font-size:.85rem; margin-bottom:12px; display:none;"></div>
+      <button class="btn btn-primary btn-block" type="submit">
+        <span id="signup-btn-label">Create Account</span>
+      </button>
+    </form>
+  </div>
+</main>
+
+<footer class="site-footer" id="footer-root"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/products.js"></script>
+<script src="js/header.js"></script>
+<script>
+  const tabLogin = document.getElementById("tab-login");
+  const tabSignup = document.getElementById("tab-signup");
+  const loginForm = document.getElementById("login-form");
+  const signupForm = document.getElementById("signup-form");
+
+  tabLogin.addEventListener("click", () => {
+    tabLogin.classList.add("active"); tabSignup.classList.remove("active");
+    loginForm.style.display = "block"; signupForm.style.display = "none";
+  });
+  tabSignup.addEventListener("click", () => {
+    tabSignup.classList.add("active"); tabLogin.classList.remove("active");
+    signupForm.style.display = "block"; loginForm.style.display = "none";
+  });
+
+  function nextUrl() {
+    return qs("next") || "account.html";
+  }
+
+  loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById("login-error");
+    const label = document.getElementById("login-btn-label");
+    errEl.style.display = "none";
+    label.innerHTML = `<span class="spinner"></span> Signing in…`;
+    try {
+      await Auth.signIn({
+        email: document.getElementById("login-email").value.trim(),
+        password: document.getElementById("login-password").value,
+      });
+      window.location.href = nextUrl();
+    } catch (err) {
+      errEl.textContent = err.message || "Couldn't sign in. Check your details and try again.";
+      errEl.style.display = "block";
+      label.textContent = "Sign In";
+    }
+  });
+
+  signupForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById("signup-error");
+    const label = document.getElementById("signup-btn-label");
+    errEl.style.display = "none";
+    label.innerHTML = `<span class="spinner"></span> Creating account…`;
+    try {
+      await Auth.signUp({
+        fullName: document.getElementById("signup-name").value.trim(),
+        email: document.getElementById("signup-email").value.trim(),
+        password: document.getElementById("signup-password").value,
+      });
+      showToast("Account created! Check your email if confirmation is required.");
+      window.location.href = nextUrl();
+    } catch (err) {
+      errEl.textContent = err.message || "Couldn't create your account. Please try again.";
+      errEl.style.display = "block";
+      label.textContent = "Create Account";
+    }
+  });
+
+  // If a next param exists and the user is already signed in, skip straight through.
+  (async () => {
+    const user = await Auth.getUser();
+    if (user) window.location.href = nextUrl();
+  })();
+</script>
+</body>
+</html>

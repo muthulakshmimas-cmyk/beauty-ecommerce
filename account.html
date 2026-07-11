@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Account — AMÁ Beauty</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-active="account">
+
+<header class="site-header"><div id="header-root"></div></header>
+
+<main class="container" style="padding-top:34px; padding-bottom:100px;">
+  <div class="section-head" style="margin-bottom:26px;">
+    <h2>My Account</h2>
+  </div>
+
+  <div class="account-layout">
+    <nav class="account-nav panel">
+      <a href="#orders" class="nav-link active" data-target="orders-panel">Order History</a>
+      <a href="#profile" class="nav-link" data-target="profile-panel">Profile Details</a>
+      <a href="#" id="logout-link">Sign Out</a>
+    </nav>
+
+    <div>
+      <div id="orders-panel">
+        <h3 style="margin-bottom:16px;">Your Orders</h3>
+        <div id="orders-list"><p class="center-note">Loading your orders…</p></div>
+      </div>
+
+      <div id="profile-panel" class="panel" style="display:none;">
+        <h3 style="margin-bottom:16px;">Profile Details</h3>
+        <form id="profile-form">
+          <div class="field">
+            <label for="profile-name">Full name</label>
+            <input type="text" id="profile-name">
+          </div>
+          <div class="field">
+            <label for="profile-email">Email</label>
+            <input type="email" id="profile-email" disabled>
+          </div>
+          <div class="field">
+            <label for="profile-phone">Phone</label>
+            <input type="tel" id="profile-phone">
+          </div>
+          <button class="btn btn-primary" type="submit">Save Changes</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer" id="footer-root"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/products.js"></script>
+<script src="js/header.js"></script>
+<script src="js/account.js"></script>
+</body>
+</html>

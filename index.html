@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMÁ Beauty — Clean Beauty, Considered</title>
+<meta name="description" content="Skincare, makeup, and hair essentials formulated with real actives. Shop AMÁ Beauty.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-active="home">
+
+<header class="site-header">
+  <div id="header-root"></div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow"><span class="shade-dot" style="background:var(--rosewood)"></span>New · The Rose Clay Edit</span>
+      <h1>Skin first. <span class="serif-italic">Makeup</span> second.</h1>
+      <p>Considered formulas with real actives — built for skin that has to get through a whole day, not just a photo. Cruelty-free, fragrance-optional, made to be used up to the last drop.</p>
+      <div class="hero-cta-row">
+        <a href="shop.html" class="btn btn-primary">Shop All Products</a>
+        <a href="shop.html?category=skincare" class="btn btn-outline">Explore Skincare</a>
+      </div>
+      <div class="shade-strip" aria-hidden="true">
+        <span class="shade-dot" style="background:#C9A9A6"></span>
+        <span class="shade-dot" style="background:#A2506B"></span>
+        <span class="shade-dot" style="background:#83384F"></span>
+        <span class="shade-dot" style="background:#BD9432"></span>
+        <span class="shade-dot" style="background:#5F7A5C"></span>
+        <span class="rule"></span>
+        <span style="font-size:.78rem; color:var(--ink-soft);">12 new shades this season</span>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <img src="https://images.unsplash.com/photo-1571781926291-c477ebfd024b?q=80&w=1200&auto=format&fit=crop" alt="AMÁ beauty products arranged on a vanity">
+      <div class="hero-badge">
+        <span style="font-size:1.4rem;">🌿</span>
+        <div>
+          <strong>96%</strong>
+          <span>of ingredients are naturally derived</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="section" style="padding-top:0;">
+    <div class="container">
+      <div class="section-head">
+        <h2>Shop by <span class="serif-italic">category</span></h2>
+      </div>
+      <div class="cat-strip" id="category-strip">
+        <!-- filled by JS, with static fallback -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured products -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <h2>Editor's <span class="serif-italic">picks</span></h2>
+        <a href="shop.html" class="view-all">View all products →</a>
+      </div>
+      <div class="product-grid" id="featured-grid"></div>
+    </div>
+  </section>
+
+  <!-- Value props -->
+  <section class="section">
+    <div class="container">
+      <div class="shade-strip center" aria-hidden="true">
+        <span class="rule"></span>
+        <span class="shade-dot" style="background:var(--rosewood)"></span>
+        <span class="shade-dot" style="background:var(--gold)"></span>
+        <span class="shade-dot" style="background:var(--sage)"></span>
+        <span class="rule"></span>
+      </div>
+      <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:28px; margin-top:20px;" class="value-grid">
+        <div class="panel">
+          <h3 style="font-size:1.2rem;">Dermatologist reviewed</h3>
+          <p style="color:var(--ink-soft); margin:0;">Every formula is reviewed for safety and efficacy before it reaches you.</p>
+        </div>
+        <div class="panel">
+          <h3 style="font-size:1.2rem;">Cruelty-free, always</h3>
+          <p style="color:var(--ink-soft); margin:0;">Never tested on animals — certified across our entire catalog.</p>
+        </div>
+        <div class="panel">
+          <h3 style="font-size:1.2rem;">Secure checkout</h3>
+          <p style="color:var(--ink-soft); margin:0;">Payments processed safely by Razorpay, with UPI, cards &amp; wallets supported.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer" id="footer-root"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/products.js"></script>
+<script src="js/header.js"></script>
+<script>
+  const CATEGORY_EMOJI = { skincare: "🧴", makeup: "💄", hair: "💇‍♀️", "bath-body": "🛁", fragrance: "🌸" };
+
+  async function loadCategories() {
+    const strip = document.getElementById("category-strip");
+    try {
+      const categories = await Products.fetchCategories();
+      if (!categories.length) throw new Error("empty");
+      strip.innerHTML = categories
+        .map(
+          (c) => `
+        <a class="cat-chip" href="shop.html?category=${encodeURIComponent(c.slug)}">
+          <div class="cat-thumb">
+            <img src="${resolveImageUrl(c.image_url)}" alt="${escapeHtml(c.name)}">
+          </div>
+          <span>${escapeHtml(c.name)}</span>
+        </a>`
+        )
+        .join("");
+    } catch {
+      // Fallback so the page still looks complete before Supabase is configured.
+      const fallback = [
+        { name: "Skincare", slug: "skincare" },
+        { name: "Makeup", slug: "makeup" },
+        { name: "Hair", slug: "hair" },
+        { name: "Bath & Body", slug: "bath-body" },
+        { name: "Fragrance", slug: "fragrance" },
+      ];
+      strip.innerHTML = fallback
+        .map(
+          (c) => `
+        <a class="cat-chip" href="shop.html?category=${c.slug}">
+          <div class="cat-thumb" style="display:flex;align-items:center;justify-content:center;font-size:2rem;">${CATEGORY_EMOJI[c.slug] || "✨"}</div>
+          <span>${c.name}</span>
+        </a>`
+        )
+        .join("");
+    }
+  }
+
+  async function loadFeatured() {
+    const grid = document.getElementById("featured-grid");
+    grid.innerHTML = skeletonCards(8);
+    try {
+      const products = await Products.fetchFeatured(8);
+      if (!products.length) throw new Error("empty");
+      grid.innerHTML = products.map(productCardHTML).join("");
+      wireQuickAdd(grid);
+    } catch (err) {
+      grid.innerHTML = `<div class="center-note" style="grid-column:1/-1;">
+        Products will appear here once your Supabase project is connected and seeded.
+        See <strong>README.md</strong> for setup steps.
+      </div>`;
+    }
+  }
+
+  loadCategories();
+  loadFeatured();
+</script>
+</body>
+</html>

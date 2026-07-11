@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout — AMÁ Beauty</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-active="checkout">
+
+<header class="site-header"><div id="header-root"></div></header>
+
+<main class="container" style="padding-top:34px; padding-bottom:100px;">
+  <div class="section-head" style="margin-bottom:26px;">
+    <h2>Checkout</h2>
+  </div>
+
+  <div id="auth-gate" style="display:none;" class="panel">
+    <h3>Please sign in to continue</h3>
+    <p style="color:var(--ink-soft);">Signing in lets us save your order and shipping details securely.</p>
+    <a href="login.html?next=checkout.html" class="btn btn-primary">Sign In / Create Account</a>
+  </div>
+
+  <div id="checkout-content" style="display:none;">
+    <div class="checkout-layout">
+      <div>
+        <div class="panel" style="margin-bottom:24px;">
+          <h3><span class="step-badge">1</span>Shipping Address</h3>
+          <form id="shipping-form" style="margin-top:18px;">
+            <div class="field-row">
+              <div class="field">
+                <label for="full_name">Full name</label>
+                <input type="text" id="full_name" required>
+              </div>
+              <div class="field">
+                <label for="phone">Phone number</label>
+                <input type="tel" id="phone" required pattern="[0-9]{10}" placeholder="10-digit mobile number">
+              </div>
+            </div>
+            <div class="field">
+              <label for="line1">Address line 1</label>
+              <input type="text" id="line1" required placeholder="Flat, house no., building">
+            </div>
+            <div class="field">
+              <label for="line2">Address line 2 (optional)</label>
+              <input type="text" id="line2" placeholder="Area, landmark">
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="city">City</label>
+                <input type="text" id="city" required>
+              </div>
+              <div class="field">
+                <label for="state">State</label>
+                <input type="text" id="state" required>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="postal_code">Pincode</label>
+                <input type="text" id="postal_code" required pattern="[0-9]{6}">
+              </div>
+              <div class="field">
+                <label for="email">Email for order updates</label>
+                <input type="email" id="email" required>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3><span class="step-badge">2</span>Payment</h3>
+          <p style="color:var(--ink-soft); margin-top:10px;">You'll be redirected to a secure Razorpay window to complete payment via UPI, card, netbanking, or wallet.</p>
+          <div id="pay-error" style="color:var(--error); font-size:.85rem; margin-top:10px; display:none;"></div>
+          <button class="btn btn-primary btn-block" id="pay-btn" style="margin-top:16px;">
+            <span id="pay-btn-label">Pay Now</span>
+          </button>
+        </div>
+      </div>
+
+      <aside class="panel" id="order-summary-panel">
+        <h3 style="margin-bottom:16px;">Order Summary</h3>
+        <div id="checkout-lines"></div>
+        <div class="summary-row"><span>Subtotal</span><span id="sum-subtotal"></span></div>
+        <div class="summary-row"><span>Shipping</span><span id="sum-shipping"></span></div>
+        <div class="summary-row total"><span>Total</span><span id="sum-total"></span></div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer" id="footer-root"></footer>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/products.js"></script>
+<script src="js/header.js"></script>
+<script src="js/checkout.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Bag — AMÁ Beauty</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-active="cart">
+
+<header class="site-header"><div id="header-root"></div></header>
+
+<main class="container" style="padding-top:34px; padding-bottom:80px;">
+  <div class="section-head" style="margin-bottom:26px;">
+    <h2>Your Bag</h2>
+  </div>
+  <div id="cart-page-root"></div>
+</main>
+
+<footer class="site-footer" id="footer-root"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/products.js"></script>
+<script src="js/header.js"></script>
+<script>
+  const CART_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 4h2l2.4 12.4a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 8H6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="20.5" r="1.4"/><circle cx="17.5" cy="20.5" r="1.4"/></svg>`;
+
+  function renderCartPage() {
+    const root = document.getElementById("cart-page-root");
+    const items = Cart.getItems();
+
+    if (!items.length) {
+      root.innerHTML = `
+        <div class="empty-state">
+          ${CART_SVG}
+          <h3>Your bag is empty</h3>
+          <p style="color:var(--ink-soft);">Looks like you haven't added anything yet.</p>
+          <a href="shop.html" class="btn btn-primary">Start Shopping</a>
+        </div>`;
+      return;
+    }
+
+    root.innerHTML = `
+      <div class="cart-layout">
+        <div>
+          ${items
+            .map(
+              (i) => `
+            <div class="cart-line" data-key="${i.id}__${i.shade || ""}">
+              <img src="${resolveImageUrl(i.image)}" alt="${escapeHtml(i.name)}">
+              <div>
+                <div class="cart-line-name">${escapeHtml(i.name)}</div>
+                <div class="cart-line-meta">${i.brand ? escapeHtml(i.brand) + " · " : ""}${i.shade ? escapeHtml(i.shade) : ""}</div>
+                <div class="qty-stepper" data-key="${i.id}__${i.shade || ""}">
+                  <button type="button" data-step="-1">−</button>
+                  <span>${i.qty}</span>
+                  <button type="button" data-step="1">+</button>
+                </div>
+                <br>
+                <button class="remove-line" data-remove="${i.id}__${i.shade || ""}">Remove</button>
+              </div>
+              <div class="line-total">${formatMoney(i.price * i.qty)}</div>
+            </div>`
+            )
+            .join("")}
+        </div>
+        <aside class="panel">
+          <h3 style="margin-bottom:18px;">Order Summary</h3>
+          <div class="summary-row"><span>Subtotal</span><span>${formatMoney(Cart.subtotal())}</span></div>
+          <div class="summary-row"><span>Shipping</span><span>${Cart.shipping() === 0 ? "Free" : formatMoney(Cart.shipping())}</span></div>
+          <div class="summary-row total"><span>Total</span><span>${formatMoney(Cart.total())}</span></div>
+          <a href="checkout.html" class="btn btn-primary btn-block" style="margin-top:20px;">Proceed to Checkout</a>
+          <a href="shop.html" class="btn btn-ghost btn-block" style="margin-top:10px;">Continue Shopping</a>
+          ${Cart.subtotal() < window.APP_CONFIG.FREE_SHIPPING_THRESHOLD ? `<p style="font-size:.8rem; color:var(--ink-soft); margin-top:14px;">Add ${formatMoney(window.APP_CONFIG.FREE_SHIPPING_THRESHOLD - Cart.subtotal())} more for free shipping.</p>` : ""}
+        </aside>
+      </div>`;
+
+    root.querySelectorAll("[data-remove]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [id, shade] = btn.dataset.remove.split("__");
+        Cart.remove(id, shade || null);
+        renderCartPage();
+      });
+    });
+
+    root.querySelectorAll(".qty-stepper[data-key]").forEach((stepper) => {
+      const [id, shade] = stepper.dataset.key.split("__");
+      const item = items.find((i) => i.id === id && (i.shade || "") === shade);
+      stepper.querySelectorAll("[data-step]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const delta = Number(btn.dataset.step);
+          Cart.updateQty(id, shade || null, item.qty + delta);
+          renderCartPage();
+        });
+      });
+    });
+  }
+
+  window.renderCartPage = renderCartPage;
+  document.addEventListener("DOMContentLoaded", renderCartPage);
+</script>
+</body>
+</html>

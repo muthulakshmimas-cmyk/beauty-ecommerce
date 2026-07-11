@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shop All Products — AMÁ Beauty</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-active="shop">
+
+<header class="site-header"><div id="header-root"></div></header>
+
+<main class="container" style="padding-top:34px;">
+  <div class="section-head" style="margin-bottom:8px;">
+    <h2 id="shop-title">Shop All</h2>
+  </div>
+  <div class="shade-strip" style="margin-top:0;">
+    <span class="shade-dot" style="background:var(--rosewood)"></span>
+    <span class="shade-dot" style="background:var(--gold)"></span>
+    <span class="shade-dot" style="background:var(--sage)"></span>
+    <span class="rule"></span>
+  </div>
+
+  <div class="shop-layout" style="margin-top:30px;">
+    <aside class="filters-panel">
+      <div class="filter-group">
+        <div class="filter-title">Category</div>
+        <div id="filter-categories">
+          <label class="filter-option"><input type="radio" name="cat" value="" checked> All</label>
+        </div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-title">Price</div>
+        <div class="price-inputs">
+          <input type="number" id="min-price" placeholder="Min" min="0">
+          <span style="color:var(--ink-faint);">–</span>
+          <input type="number" id="max-price" placeholder="Max" min="0">
+        </div>
+      </div>
+      <div class="filter-group">
+        <div class="filter-title">Highlights</div>
+        <label class="filter-option"><input type="checkbox" value="new" class="tag-filter"> New Arrivals</label>
+        <label class="filter-option"><input type="checkbox" value="bestseller" class="tag-filter"> Bestsellers</label>
+        <label class="filter-option"><input type="checkbox" value="vegan" class="tag-filter"> Vegan</label>
+        <label class="filter-option"><input type="checkbox" value="fragrance-free" class="tag-filter"> Fragrance-Free</label>
+      </div>
+      <button class="btn btn-outline btn-block btn-sm" id="apply-filters">Apply Filters</button>
+      <button class="btn btn-ghost btn-block btn-sm" id="clear-filters" style="margin-top:8px;">Clear</button>
+    </aside>
+
+    <section>
+      <div class="shop-toolbar">
+        <span class="results-count" id="results-count">Loading products…</span>
+        <select class="select-sort" id="sort-select">
+          <option value="newest">Newest</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="rating">Top Rated</option>
+        </select>
+      </div>
+      <div class="product-grid" id="shop-grid"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer" id="footer-root"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/supabase-client.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/products.js"></script>
+<script src="js/header.js"></script>
+<script src="js/shop.js"></script>
+</body>
+</html>
